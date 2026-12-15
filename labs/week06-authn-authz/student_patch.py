@@ -1,16 +1,31 @@
+
 """Student task: authenticate tokens and authorize each object. Sandbox only."""
+
+import jwt
 
 
 def decode_identity(token: str, secret: str, audience: str) -> str:
-    """Return the authenticated subject or raise jwt.InvalidTokenError.
+    """Return the authenticated subject or raise jwt.InvalidTokenError."""
 
-    Use PyJWT verification with HS256 as the only allowed algorithm, the supplied
-    secret/audience, and required sub, exp and aud claims. Do not read claims with
-    signature verification disabled. Never accept an unsigned token.
-    """
-    raise NotImplementedError("TODO: verify JWT and return authenticated sub")
+    payload = jwt.decode(
+        token,
+        secret,
+        algorithms=["HS256"],
+        audience=audience,
+        options={
+            "require": ["sub", "exp", "aud"]
+        }
+    )
+
+    user = payload.get("sub")
+
+    if not isinstance(user, str) or not user.strip():
+        raise jwt.InvalidTokenError("Invalid subject")
+
+    return user
 
 
 def owns_order(user: str, order: dict) -> bool:
     """Return True only when the authenticated user owns this order."""
-    raise NotImplementedError("TODO: enforce ownership for the requested object")
+
+    return user == order.get("owner")
